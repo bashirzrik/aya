@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AYA</title>
+<meta name="theme-color" content="#6e1429">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AYA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Bodoni+Moda:wght@400&family=Caveat:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150a0e);--card:light-dark(#fff,#1f0f16);--soft:light-dark(#faf1f3,#29131d);--line:light-dark(#ecdade,#3d2230);--ink:light-dark(#2b0d15,#f7eef0);--mute:light-dark(#7a5560,#c8a7b0);--wine:light-dark(#7a1a31,#eaa6b6);--hero:light-dark(#6e1429,#4a0d1c);--blush:#f2c6cf}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:0;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--wine);background:var(--wine);color:var(--bg);padding:0 18px;font-weight:500}
+button.ghost{background:none;color:var(--wine)}
+button.x{background:none;border:0;color:var(--mute);font-size:22px;padding:0;width:44px}
+button.x:hover{color:var(--wine)}
+
+/* hero */
+header{background:var(--hero);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:36px 30px}
+.brand{display:block;width:clamp(240px,40vw,420px)}
+.brand svg{display:block;width:100%;height:auto;overflow:visible}
+.brand text{font-family:"Bodoni Moda","Cormorant Garamond",serif;font-weight:400;fill:#fff}
+.date{font-size:clamp(24px,3.4vw,36px);font-family:"Cormorant Garamond",serif;margin:14px 0 22px;color:var(--blush)}
+#cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:520px}
+#cd div{border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:12px 6px;text-align:center}
+#cd b{display:block;font-family:"Cormorant Garamond",serif;font-size:clamp(34px,6vw,54px);line-height:1;font-weight:600}
+#cd span{font-size:13px;color:var(--blush)}
+.art svg{width:100%;height:auto;max-height:300px;display:block}
+nav{border-top:1px solid rgba(255,255,255,.2)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:14px 16px;border-bottom:3px solid transparent;white-space:nowrap;flex:none}
+nav a[aria-current]{border-color:var(--blush);color:var(--blush)}
+#st{font-size:14px;color:var(--mute);padding-top:12px;min-height:20px}
+
+main section{padding-block:22px 60px}
+main section[hidden]{display:none}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.head h2{font-size:clamp(34px,5vw,48px);color:var(--wine)}
+.sub{color:var(--mute);margin:4px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px}
+.tile{background:var(--soft);border-radius:14px;padding:18px}
+.tile b{display:block;font-family:"Cormorant Garamond",serif;font-size:44px;line-height:1;color:var(--wine);font-weight:600}
+.tile span{color:var(--mute);font-size:15px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--wine);border-radius:9px}
+.bar.over i{background:#c2334f}
+.add{display:grid;gap:10px;background:var(--soft);padding:14px;border-radius:14px;margin-bottom:18px;align-items:end}
+.add label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.note{font-size:13px;color:var(--mute)}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+
+/* checklist */
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{background:none;color:var(--wine)}
+.filters button[aria-pressed=true]{background:var(--wine);color:var(--bg)}
+#tasks h3{font-size:26px;margin:22px 0 8px;color:var(--wine)}
+#tasks ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#tasks li{display:grid;grid-template-columns:44px minmax(0,1fr) 160px 44px;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+#tasks li input.t{border-color:transparent;background:none}
+#tasks li input.t:hover{border-color:var(--line)}
+#tasks li.done input.t{text-decoration:line-through;color:var(--mute)}
+#tasks li.late input[type=date]{border-color:#c2334f;color:#c2334f}
+.ck{display:grid;place-items:center;height:44px}
+.ck input{width:22px;height:22px;min-height:0;accent-color:var(--wine)}
+
+/* tables */
+table{width:100%;border-collapse:collapse}
+th{text-align:start;font-weight:500;font-size:14px;color:var(--mute);padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{border-color:transparent;background:none}
+td input:hover,td select:hover{border-color:var(--line)}
+td.num input{text-align:end}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;background:var(--soft);color:var(--wine)}
+
+/* vendors */
+#vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.vc{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;background:var(--card)}
+.vc.booked{border-color:var(--wine);box-shadow:inset 0 0 0 1px var(--wine)}
+.vc .top{display:flex;gap:6px;align-items:center}
+.vc .top input{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;color:var(--wine);border-color:transparent;background:none;padding-inline:4px}
+.vc .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vc label{font-size:13px;color:var(--mute);display:grid;gap:2px}
+.next li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.next{list-style:none;padding:0;margin:0}
+/* notes */
+#notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;padding:6px}
+.sn{position:relative;aspect-ratio:1;padding:30px 18px 14px;color:#3a1a20;box-shadow:0 10px 18px -8px rgba(60,10,25,.35),0 2px 3px rgba(60,10,25,.15);transform:rotate(var(--r,0deg));transition:transform .15s;display:flex;flex-direction:column}
+.sn:hover,.sn:focus-within{transform:rotate(0) scale(1.03);z-index:1}
+.sn::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.08);transform:rotate(-3deg)}
+.sn textarea{flex:1;border:0;background:none;resize:none;font:600 22px/1.25 Caveat,cursive;color:inherit;padding:0;outline:0}
+.sn textarea::placeholder{color:rgba(58,26,32,.45)}
+.sn .bar2{display:flex;align-items:center;gap:6px}
+.sn .dot{width:22px;height:22px;min-height:0;border-radius:50%;border:1px solid rgba(58,26,32,.3);padding:0}
+.sn .dot[aria-pressed=true]{outline:2px solid #3a1a20;outline-offset:1px}
+.sn .x{margin-left:auto;color:#3a1a20;opacity:.6;width:36px;min-height:36px}
+.sn time{font-size:12px;opacity:.6;margin-right:auto}
+@media(prefers-reduced-motion:reduce){.sn{transition:none}}
+header{padding-top:env(safe-area-inset-top)}
+#login{position:fixed;inset:0;z-index:50;background:var(--hero);color:#fff;display:grid;place-items:center;padding:24px}
+#login[hidden]{display:none}
+#login form{width:min(380px,100%);display:grid;gap:12px;text-align:center}
+#login input{background:#fff;color:#2b0d15;border:0}
+#login button{background:#f2c6cf;color:#4a0d1c;border:0;font-weight:600}
+#login .err{color:#ffd3dc;min-height:22px;font-size:15px}
+#login .brand{margin:0 auto 10px}
+footer a,footer button{color:var(--blush);background:none;border:0;font:inherit;font-size:16px;text-decoration:underline;min-height:44px}
+footer{background:var(--hero);color:var(--blush);padding:26px 0;text-align:center;font-family:"Cormorant Garamond",serif;font-size:22px}
+
+@media(max-width:760px){.hero{grid-template-columns:1fr}.art{display:none}.cols2{grid-template-columns:1fr}#tasks li{grid-template-columns:44px minmax(0,1fr) 44px}#tasks li input[type=date]{grid-column:2;grid-row:2}#tasks li .x{grid-row:1/3;grid-column:3}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;padding-top:10px;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="login" hidden>
+  <form id="lf">
+    <div class="brand" role="img" aria-label="AYA"><svg viewBox="0 0 420 140" aria-hidden="true">
+        <defs><linearGradient id="hl2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="0"><stop offset="0" stop-color="#f2c6cf" stop-opacity="0"/><stop offset=".2" stop-color="#f2c6cf"/><stop offset=".8" stop-color="#f2c6cf"/><stop offset="1" stop-color="#f2c6cf" stop-opacity="0"/></linearGradient></defs>
+        <text x="210" y="98" font-size="112" text-anchor="middle" textLength="330" lengthAdjust="spacing">AYA</text>
+        <path d="M0 122H186M234 122H420" stroke="url(#hl2)" stroke-width="1.4"/>
+        <path d="M210 113l9 9-9 9-9-9z" fill="none" stroke="#f2c6cf" stroke-width="1.4"/>
+        <circle cx="210" cy="122" r="2.2" fill="#f2c6cf"/>
+      </svg></div>
+    <p style="margin:0 0 6px;color:#f2c6cf">Sign in to your wedding plan</p>
+    <input id="le" type="email" autocomplete="username" placeholder="Email" required aria-label="Email">
+    <input id="lp" type="password" autocomplete="current-password" placeholder="Password" required aria-label="Password">
+    <button>Sign in</button>
+    <div class="err" id="lerr" role="alert"></div>
+    <button type="button" id="lreset" style="background:none;color:#f2c6cf;text-decoration:underline">Forgot password?</button>
+  </form>
+</div>
+<header>
+  <div class="wrap hero">
+    <div>
+      <div class="brand" role="img" aria-label="AYA"><svg viewBox="0 0 420 140" aria-hidden="true">
+        <defs><linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="0"><stop offset="0" stop-color="#f2c6cf" stop-opacity="0"/><stop offset=".2" stop-color="#f2c6cf"/><stop offset=".8" stop-color="#f2c6cf"/><stop offset="1" stop-color="#f2c6cf" stop-opacity="0"/></linearGradient></defs>
+        <text x="210" y="98" font-size="112" text-anchor="middle" textLength="330" lengthAdjust="spacing">AYA</text>
+        <path d="M0 122H186M234 122H420" stroke="url(#hl)" stroke-width="1.4"/>
+        <path d="M210 113l9 9-9 9-9-9z" fill="none" stroke="#f2c6cf" stroke-width="1.4"/>
+        <circle cx="210" cy="122" r="2.2" fill="#f2c6cf"/>
+      </svg></div>
+      <div class="date">Wednesday, 16 June 2027</div>
+      <div id="cd" aria-live="off"></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 360 260" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+        <g opacity=".5" stroke="#f2c6cf">
+          <path d="M30 230c40-50 70-60 110-55M330 230c-40-50-70-60-110-55"/>
+          <path d="M70 200c-8-18 4-30 18-28-2 16-8 24-18 28zM105 186c-4-20 10-30 24-24-4 15-12 22-24 24zM290 200c8-18-4-30-18-28 2 16 8 24 18 28zM255 186c4-20-10-30-24-24 4 15 12 22 24 24z"/>
+          <circle cx="60" cy="60" r="3"/><circle cx="300" cy="44" r="3"/><circle cx="320" cy="120" r="2"/><circle cx="36" cy="140" r="2"/>
+        </g>
+        <circle cx="148" cy="124" r="62"/>
+        <circle cx="148" cy="124" r="54" opacity=".5"/>
+        <circle cx="212" cy="124" r="62"/>
+        <circle cx="212" cy="124" r="54" opacity=".5"/>
+        <path d="M200 62l12-20 12 20-12 10z" fill="#f2c6cf" stroke="#fff"/>
+      </svg>
+    </div>
+  </div>
+  <nav><div class="wrap" id="nav">
+    <a href="#overview">Overview</a><a href="#checklist">Checklist</a><a href="#budget">Budget</a><a href="#guests">Guests</a><a href="#vendors-tab">Vendors</a><a href="#notes-tab">Notes</a>
+  </div></nav>
+</header>
+
+<main class="wrap">
+  <div id="st" role="status">Loading your plan…</div>
+
+  <section id="view-overview">
+    <div class="head"><div><h2>Your wedding at a glance</h2><p class="sub">Everything below updates as you fill in each tab.</p></div></div>
+    <div class="tiles" id="ovt"></div>
+    <div class="cols2">
+      <div><h3 style="font-size:28px;margin-bottom:8px">Next up</h3><ul class="next" id="ovn"></ul></div>
+      <div><h3 style="font-size:28px;margin-bottom:8px">Vendors still to book</h3><ul class="next" id="ovv"></ul></div>
+    </div>
+  </section>
+
+  <section id="view-checklist" hidden>
+    <div class="head">
+      <div><h2>Checklist</h2><p class="sub" id="tsum"></p></div>
+      <div class="filters" id="tf"><button data-f="open" aria-pressed="true">To do</button><button data-f="all" aria-pressed="false">All</button><button data-f="done" aria-pressed="false">Done</button></div>
+    </div>
+    <form class="add" id="tadd" style="grid-template-columns:minmax(0,1fr) 180px auto">
+      <label>New task<input id="t-title" required placeholder="e.g. Book the henna artist"></label>
+      <label>Due<input id="t-due" type="date" required></label>
+      <button>Add task</button>
+    </form>
+    <div id="tasks" data-c="tasks"></div>
+  </section>
+
+  <section id="view-budget" hidden>
+    <div class="head"><div><h2>Budget</h2><p class="sub">Leave “Planned” blank to use the suggested share of your total.</p></div></div>
+    <div class="add" id="bset" style="grid-template-columns:minmax(0,1fr) 140px">
+      <label>Total wedding budget<input data-k="total" type="number" inputmode="decimal" min="0" placeholder="Enter your total"></label>
+      <label>Currency sign<input data-k="currency" maxlength="4" placeholder="$"></label>
+    </div>
+    <div class="tiles" id="btot"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Category</th><th>Planned</th><th>Spent</th><th style="width:30%">Used</th><th></th></tr></thead><tbody id="budget" data-c="budget"></tbody></table></div>
+    <form class="add" id="badd" style="grid-template-columns:minmax(0,1fr) 160px auto;margin-top:18px">
+      <label>New category<input id="b-cat" required placeholder="e.g. Henna night"></label>
+      <label>Planned<input id="b-plan" type="number" inputmode="decimal" min="0"></label>
+      <button>Add</button>
+    </form>
+  </section>
+
+  <section id="view-guests" hidden>
+    <div class="head"><div><h2>Guests</h2><p class="sub">Target: 180 guests. Count a couple as party size 2.</p></div>
+      <button class="ghost" id="gcopy" type="button">Copy list</button></div>
+    <div class="tiles" id="gstat"></div>
+    <form class="add" id="gadd" style="grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto">
+      <label>Name<input id="g-name" required placeholder="e.g. Sara and Omar"></label>
+      <label>Side<select id="g-side"><option>Bride</option><option>Groom</option><option>Both</option></select></label>
+      <label>Party size<input id="g-n" type="number" min="1" value="1"></label>
+      <label>RSVP<select id="g-rsvp"><option>Waiting</option><option>Coming</option><option>Not coming</option></select></label>
+      <button>Add guest</button>
+    </form>
+    <div class="add" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+      <label>Search<input id="g-q" type="search" placeholder="Name or table"></label>
+      <label>Show<select id="g-f"><option value="">Everyone</option><option>Waiting</option><option>Coming</option><option>Not coming</option></select></label>
+    </div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Side</th><th>Party</th><th>RSVP</th><th>Table</th><th></th></tr></thead><tbody id="guests" data-c="guests"></tbody></table></div>
+  </section>
+
+  <section id="view-vendors-tab" hidden>
+    <div class="head"><div><h2>Vendors</h2><p class="sub" id="vsum"></p></div>
+      <button id="vnew" type="button">Add vendor</button></div>
+    <div id="vendors" data-c="vendors"></div>
+  </section>
+
+  <section id="view-notes-tab" hidden>
+    <div class="head"><div><h2>Notes</h2><p class="sub">Ideas, reminders, things to ask vendors. Click a note to write on it.</p></div>
+      <button id="nnew" type="button">New note</button></div>
+    <div id="notes" data-c="notes"></div>
+  </section>
+</main>
+<footer>AYA · 16 June 2027<br><button id="out" type="button">Sign out</button></footer>
+
+<script type="module">
+import {firebaseConfig,PLAN} from './config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,updateDoc,deleteDoc,getDocFromServer,writeBatch} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {SEED} from './seed.js';
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WED=new Date(2027,5,16), TARGET=180;
+const S={tasks:[],budget:[],guests:[],vendors:[],notes:[],settings:{}};
+let db=null, tf='open';
+const ref=(c,id)=>doc(db,'plans',PLAN,c,id);
+const cur=()=>S.settings.currency||'$';
+const money=n=>cur()+Math.round(+n||0).toLocaleString();
+const pd=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y?new Date(y,m-1,d):null};
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const fmt=s=>{const d=pd(s);return d?d.toLocaleDateString('en',{day:'numeric',month:'short'}):''};
+const note=t=>$('#st').textContent=t;
+
+/* countdown */
+function tick(){const t=Math.max(0,WED-new Date());
+  $('#cd').innerHTML=[[Math.floor(t/864e5),'days'],[Math.floor(t/36e5)%24,'hours'],[Math.floor(t/6e4)%60,'minutes'],[Math.floor(t/1e3)%60,'seconds']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}
+tick();setInterval(tick,1000);
+
+/* data layer: local copy + db */
+const q={};
+function chain(k,f){q[k]=(q[k]||Promise.resolve()).then(f).catch(e=>note('Could not save that change ('+(e&&e.code||'error')+'). Please try again.'));return q[k]}
+function local(c,id,p){const a=S[c],i=a.findIndex(x=>x.id===id);if(p===null){if(i>=0)a.splice(i,1)}else if(i>=0)a[i]={...a[i],...p};else a.push({id,...p})}
+function add(c,obj){const id=c[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,6);obj.created=Date.now();local(c,id,obj);draw(c);if(db)chain(c+id,()=>setDoc(ref(c,id),obj))}
+function upd(c,id,p){local(c,id,p);draw(c);if(db)chain(c+id,()=>updateDoc(ref(c,id),p))}
+function del(c,id){local(c,id,null);draw(c);if(db)chain(c+id,()=>deleteDoc(ref(c,id)))}
+function setS(p){S.settings={...S.settings,...p};drawAll();if(db)chain('set',()=>setDoc(ref('meta','settings'),p,{merge:true}))}
+
+const pend=new Set();
+function draw(c){const box=document.getElementById(c);const a=document.activeElement;
+  if(box&&a&&box.contains(a)&&a.matches('input,select,textarea')){pend.add(c);return}
+  R[c]();R.over()}
+function drawAll(){['tasks','budget','guests','vendors','notes'].forEach(draw);R.bset()}
+document.addEventListener('focusout',()=>setTimeout(()=>{for(const c of [...pend]){pend.delete(c);draw(c)}},0));
+
+/* generic inline edits */
+for(const c of ['tasks','budget','guests','vendors','notes']){
+  const box=document.getElementById(c);
+  box.addEventListener('change',e=>{const el=e.target,f=el.dataset.f,row=el.closest('[data-id]');if(!f||!row)return;
+    const v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value.trim();
+    upd(c,row.dataset.id,{[f]:v})});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const row=b.closest('[data-id]');del(c,row.dataset.id)});
+}
+
+const R={};
+/* checklist */
+R.tasks=()=>{
+  const all=[...S.tasks].sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')||(a.created||0)-(b.created||0));
+  const done=all.filter(t=>t.done).length;
+  $('#tsum').textContent=all.length?`${done} of ${all.length} done`:'';
+  const list=all.filter(t=>tf==='all'||(tf==='done'?t.done:!t.done));
+  if(!list.length){$('#tasks').innerHTML=`<p class="empty">${all.length?(tf==='done'?'Nothing ticked off yet.':'Everything is done. Lovely.'):'No tasks yet. Add your first one above.'}</p>`;return}
+  const groups={};const t0=today();
+  for(const t of list){const d=pd(t.due);const k=d?(d<t0&&!t.done?'Overdue':d.toLocaleDateString('en',{month:'long',year:'numeric'})):'No date';(groups[k]=groups[k]||[]).push(t)}
+  $('#tasks').innerHTML=Object.entries(groups).map(([k,ts])=>`<h3>${esc(k)}</h3><ul>${ts.map(t=>{const d=pd(t.due);const late=d&&d<t0&&!t.done;
+    return `<li data-id="${esc(t.id)}" class="${t.done?'done':''} ${late?'late':''}"><label class="ck"><input type="checkbox" data-f="done" aria-label="Done" ${t.done?'checked':''}></label><input class="t" data-f="title" value="${esc(t.title)}" aria-label="Task"><input type="date" data-f="due" value="${esc(t.due)}" aria-label="Due date"><button class="x" data-del aria-label="Delete task">×</button></li>`}).join('')}</ul>`).join('');
+};
+$('#tf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tf=b.dataset.f;$('#tf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));R.tasks()});
+$('#tadd').addEventListener('submit',e=>{e.preventDefault();add('tasks',{title:$('#t-title').value.trim(),due:$('#t-due').value,done:false});$('#t-title').value='';$('#t-title').focus()});
+
+/* budget */
+const total=()=>+S.settings.total||0;
+const planOf=b=>+b.planned||(total()*(+b.share||0)/100);
+R.bset=()=>{for(const el of document.querySelectorAll('#bset [data-k]'))if(el!==document.activeElement)el.value=S.settings[el.dataset.k]??''};
+R.budget=()=>{
+  const rows=[...S.budget].sort((a,b)=>(a.o??99)-(b.o??99)||(a.created||0)-(b.created||0));
+  const P=rows.reduce((s,b)=>s+planOf(b),0),Sp=rows.reduce((s,b)=>s+(+b.spent||0),0),T=total();
+  $('#btot').innerHTML=[[T?money(T):'Not set','Total budget'],[money(Sp),'Spent so far'],[money((T||P)-Sp),'Left to spend'],[T?money(T/TARGET):'–','Per guest (180)']]
+    .map(([v,l])=>`<div class="tile"><b>${esc(v)}</b><span>${l}</span></div>`).join('')
+    +(T&&Math.round(P)!==Math.round(T)?`<p class="note" style="grid-column:1/-1;margin:0">Your categories add up to ${esc(money(P))}, ${P>T?'over':'under'} your total by ${esc(money(Math.abs(P-T)))}.</p>`:'');
+  $('#budget').innerHTML=rows.length?rows.map(b=>{const p=planOf(b),s=+b.spent||0,pc=p?Math.min(100,s/p*100):0;
+    return `<tr data-id="${esc(b.id)}"><td><input data-f="cat" value="${esc(b.cat)}" aria-label="Category"></td>
+    <td class="num"><input type="number" inputmode="decimal" min="0" data-f="planned" value="${b.planned?esc(b.planned):''}" placeholder="${p?esc(Math.round(p)):''}" aria-label="Planned"></td>
+    <td class="num"><input type="number" inputmode="decimal" min="0" data-f="spent" value="${s?esc(s):''}" placeholder="0" aria-label="Spent"></td>
+    <td><div class="bar ${s>p&&p?'over':''}"><i style="width:${pc}%"></i></div><span class="note">${p?Math.round(s/p*100)+'% of '+esc(money(p)):b.share?esc(b.share)+'% suggested':''}</span></td>
+    <td><button class="x" data-del aria-label="Delete category">×</button></td></tr>`}).join(''):`<tr><td colspan="5"><p class="empty">No categories yet.</p></td></tr>`;
+};
+$('#bset').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;setS({[k]:k==='total'?(+e.target.value||0):e.target.value.trim()})});
+$('#badd').addEventListener('submit',e=>{e.preventDefault();add('budget',{cat:$('#b-cat').value.trim(),planned:+$('#b-plan').value||0,spent:0});$('#b-cat').value='';$('#b-plan').value=''});
+
+/* guests */
+const RS=['Waiting','Coming','Not coming'],SIDES=['Bride','Groom','Both'];
+const opt=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');
+R.guests=()=>{
+  const g=S.guests,n=x=>+x.n||1,sum=f=>g.filter(f).reduce((s,x)=>s+n(x),0);
+  const inv=sum(()=>1),yes=sum(x=>x.rsvp==='Coming'),no=sum(x=>x.rsvp==='Not coming');
+  $('#gstat').innerHTML=`<div class="tile"><b>${inv}</b><span>invited of ${TARGET}</span><div class="bar ${inv>TARGET?'over':''}"><i style="width:${Math.min(100,inv/TARGET*100)}%"></i></div></div>
+   <div class="tile"><b>${yes}</b><span>coming</span></div><div class="tile"><b>${inv-yes-no}</b><span>waiting to hear</span></div><div class="tile"><b>${no}</b><span>not coming</span></div>`;
+  const qq=$('#g-q').value.trim().toLowerCase(),ff=$('#g-f').value;
+  const rows=[...g].filter(x=>(!ff||x.rsvp===ff)&&(!qq||(String(x.name)+' '+String(x.table||'')).toLowerCase().includes(qq))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  $('#guests').innerHTML=rows.length?rows.map(x=>`<tr data-id="${esc(x.id)}"><td><input data-f="name" value="${esc(x.name)}" aria-label="Name"></td>
+   <td><select data-f="side" aria-label="Side">${opt(SIDES,x.side)}</select></td>
+   <td><input type="number" min="1" data-f="n" value="${esc(n(x))}" aria-label="Party size" style="max-width:80px"></td>
+   <td><select data-f="rsvp" aria-label="RSVP">${opt(RS,x.rsvp||'Waiting')}</select></td>
+   <td><input data-f="table" value="${esc(x.table)}" aria-label="Table" style="max-width:90px"></td>
+   <td><button class="x" data-del aria-label="Delete guest">×</button></td></tr>`).join(''):`<tr><td colspan="6"><p class="empty">${g.length?'No guests match.':'No guests yet. Add your first above.'}</p></td></tr>`;
+};
+$('#g-q').addEventListener('input',()=>R.guests());$('#g-f').addEventListener('change',()=>R.guests());
+$('#gadd').addEventListener('submit',e=>{e.preventDefault();add('guests',{name:$('#g-name').value.trim(),side:$('#g-side').value,n:+$('#g-n').value||1,rsvp:$('#g-rsvp').value,table:''});$('#g-name').value='';$('#g-n').value=1;$('#g-name').focus()});
+$('#gcopy').addEventListener('click',async e=>{const t=['Name\tSide\tParty\tRSVP\tTable',...S.guests.map(x=>[x.name,x.side,x.n||1,x.rsvp,x.table||''].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch{e.target.textContent='Copy not allowed here'}setTimeout(()=>e.target.textContent='Copy list',2000)});
+
+/* vendors */
+const VS=['To find','Contacted','Booked'];
+R.vendors=()=>{
+  const v=[...S.vendors].sort((a,b)=>(a.o??99)-(b.o??99)||(a.created||0)-(b.created||0));
+  const bk=v.filter(x=>x.status==='Booked');
+  $('#vsum').textContent=v.length?`${bk.length} of ${v.length} booked · ${money(v.reduce((s,x)=>s+(+x.cost||0),0))} quoted, ${money(v.reduce((s,x)=>s+(+x.deposit||0),0))} paid in deposits`:'';
+  $('#vendors').innerHTML=v.length?v.map(x=>`<div class="vc ${x.status==='Booked'?'booked':''}" data-id="${esc(x.id)}">
+    <div class="top"><input data-f="kind" value="${esc(x.kind)}" aria-label="Vendor type"><button class="x" data-del aria-label="Delete vendor">×</button></div>
+    <label>Name<input data-f="name" value="${esc(x.name)}" placeholder="Business name"></label>
+    <label>Contact<input data-f="contact" value="${esc(x.contact)}" placeholder="Phone or email"></label>
+    <div class="two"><label>Cost<input type="number" inputmode="decimal" min="0" data-f="cost" value="${x.cost?esc(x.cost):''}"></label><label>Deposit paid<input type="number" inputmode="decimal" min="0" data-f="deposit" value="${x.deposit?esc(x.deposit):''}"></label></div>
+    <label>Status<select data-f="status">${opt(VS,x.status||'To find')}</select></label>
+    <label>Notes<input data-f="notes" value="${esc(x.notes)}"></label></div>`).join(''):`<p class="empty" style="grid-column:1/-1">No vendors yet.</p>`;
+};
+$('#vnew').addEventListener('click',()=>{add('vendors',{kind:'New vendor',name:'',contact:'',cost:0,deposit:0,status:'To find',notes:''});const els=document.querySelectorAll('#vendors .vc input[data-f=kind]');els[els.length-1]?.select()});
+
+/* notes */
+const NC={yellow:'#fff1a6',pink:'#f8c9d3',white:'#ffffff',peach:'#ffd6b5'};
+R.notes=()=>{
+  const n=[...S.notes].sort((a,b)=>(b.created||0)-(a.created||0));
+  $('#notes').innerHTML=n.length?n.map((x,i)=>{const c=NC[x.color]?x.color:'yellow',d=x.created?new Date(x.created).toLocaleDateString('en',{day:'numeric',month:'short'}):'';
+    return `<div class="sn" data-id="${esc(x.id)}" style="background:${NC[c]};--r:${[-2,1.5,-1,2.2,-1.6,1][i%6]}deg">
+    <textarea data-f="text" aria-label="Note" placeholder="Write something…">${esc(x.text)}</textarea>
+    <div class="bar2"><time>${esc(d)}</time>${Object.keys(NC).map(k=>`<button class="dot" data-color="${k}" aria-label="${k} note" aria-pressed="${k===c}" style="background:${NC[k]}"></button>`).join('')}<button class="x" data-del aria-label="Delete note">×</button></div></div>`}).join(''):'<p class="empty" style="grid-column:1/-1">No notes yet. Add one with “New note”.</p>';
+};
+$('#notes').addEventListener('click',e=>{const b=e.target.closest('[data-color]');if(!b)return;upd('notes',b.closest('[data-id]').dataset.id,{color:b.dataset.color})});
+$('#nnew').addEventListener('click',()=>{const cs=Object.keys(NC);add('notes',{text:'',color:cs[S.notes.length%cs.length]});$('#notes .sn textarea')?.focus()});
+
+/* overview */
+R.over=()=>{
+  const t=S.tasks,d=t.filter(x=>x.done).length,t0=today(),late=t.filter(x=>!x.done&&pd(x.due)&&pd(x.due)<t0).length;
+  const g=S.guests,yes=g.filter(x=>x.rsvp==='Coming').reduce((s,x)=>s+(+x.n||1),0),inv=g.reduce((s,x)=>s+(+x.n||1),0);
+  const sp=S.budget.reduce((s,b)=>s+(+b.spent||0),0),T=total();
+  const v=S.vendors,bk=v.filter(x=>x.status==='Booked').length;
+  const tile=(b,l,pc)=>`<div class="tile"><b>${esc(b)}</b><span>${esc(l)}</span>${pc==null?'':`<div class="bar"><i style="width:${Math.min(100,pc)}%"></i></div>`}</div>`;
+  $('#ovt').innerHTML=tile(`${d}/${t.length}`,late?`tasks done · ${late} overdue`:'tasks done',t.length?d/t.length*100:0)
+   +tile(`${yes}`,`coming of ${inv||TARGET} invited`,yes/TARGET*100)
+   +tile(money(sp),T?`spent of ${money(T)}`:'spent · set your total in Budget',T?sp/T*100:null)
+   +tile(`${bk}/${v.length}`,'vendors booked',v.length?bk/v.length*100:0);
+  const nx=t.filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,6);
+  $('#ovn').innerHTML=nx.length?nx.map(x=>{const dd=pd(x.due);return `<li><span>${esc(x.title)}</span><span class="pill" ${dd&&dd<t0?'style="color:#c2334f"':''}>${esc(fmt(x.due)||'No date')}</span></li>`}).join(''):'<li>Nothing left to do.</li>';
+  const vv=v.filter(x=>x.status!=='Booked').sort((a,b)=>(a.o??99)-(b.o??99)).slice(0,6);
+  $('#ovv').innerHTML=vv.length?vv.map(x=>`<li><span>${esc(x.kind)}${x.name?' · '+esc(x.name):''}</span><span class="pill">${esc(x.status||'To find')}</span></li>`).join(''):'<li>All booked.</li>';
+};
+
+/* routing */
+const VIEWS=['overview','checklist','budget','guests','vendors-tab','notes-tab'];
+function show(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'overview';
+  VIEWS.forEach(x=>$('#view-'+x).hidden=x!==v);
+  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',show);show();
+drawAll();
+
+/* connect */
+const COLS=['tasks','budget','guests','vendors','notes'];
+let app=null,unsubs=[];
+try{app=initializeApp(firebaseConfig)}catch(e){note('AYA isn’t connected to its database yet. See README for setup.')}
+if(app){
+  const auth=getAuth(app);
+  const fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+  $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='Signing in…';
+    try{await signInWithEmailAndPassword(auth,$('#le').value.trim(),$('#lp').value)}catch(err){$('#lerr').textContent='That email and password didn’t match. Please try again.'}});
+  $('#lreset').addEventListener('click',async()=>{const em=$('#le').value.trim();if(!em){$('#lerr').textContent='Type your email first.';return}
+    try{await sendPasswordResetEmail(auth,em);$('#lerr').textContent='Reset link sent. Check your email.'}catch{$('#lerr').textContent='Couldn’t send a reset link to that email.'}});
+  $('#out').addEventListener('click',()=>signOut(auth));
+  onAuthStateChanged(auth,async u=>{
+    unsubs.forEach(f=>f());unsubs=[];
+    if(!u){db=null;$('#login').hidden=false;COLS.forEach(c=>S[c]=[]);S.settings={};drawAll();note('');return}
+    $('#login').hidden=true;$('#lerr').textContent='';$('#lp').value='';db=fs;note('Loading your plan…');
+    const tm=setTimeout(()=>note('Can’t reach your saved plan right now. You can keep working; changes save when you’re back online.'),10000);
+    const ok=s=>{if(!s.metadata.fromCache){clearTimeout(tm);note('All changes save automatically.')}};
+    const err=e=>{clearTimeout(tm);note(e&&e.code==='permission-denied'?'This account doesn’t have access to the plan.':'Saving stopped working. Reload the page to reconnect.')};
+    try{const p=await getDocFromServer(doc(fs,'plans',PLAN));
+      if(!p.exists()){const b=writeBatch(fs);
+        for(const [c,rows] of Object.entries(SEED))for(const [id,data] of Object.entries(rows))b.set(doc(fs,'plans',PLAN,c,id),data);
+        b.set(doc(fs,'plans',PLAN),{created:Date.now()});await b.commit()}}catch(e){if(e&&e.code==='permission-denied'){err(e);return}}
+    for(const c of COLS)unsubs.push(onSnapshot(collection(fs,'plans',PLAN,c),{includeMetadataChanges:true},s=>{S[c]=s.docs.map(d=>({...d.data(),id:d.id}));ok(s);draw(c)},err));
+    unsubs.push(onSnapshot(ref('meta','settings'),s=>{S.settings=s.exists()?{...s.data()}:{};drawAll()},err));
+  });
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only the emails listed here can read or change the wedding plan.
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email in ['YOUR_EMAIL_HERE'];
+    }
+    match /plans/{plan}/{document=**} {
+      allow read, write: if allowed();
+    }
+    match /plans/{plan} {
+      allow read, write: if allowed();
+    }
+  }
+}
