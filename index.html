@@ -156,7 +156,7 @@ footer{background:var(--hero);color:var(--blush);padding:26px 0;text-align:cente
         <path d="M210 113l9 9-9 9-9-9z" fill="none" stroke="#f2c6cf" stroke-width="1.4"/>
         <circle cx="210" cy="122" r="2.2" fill="#f2c6cf"/>
       </svg></div>
-      <div class="date">Wednesday, 16 June 2027</div>
+      <div class="date">Thursday, 10 June 2027</div>
       <div id="cd" aria-live="off"></div>
     </div>
     <div class="art" aria-hidden="true">
@@ -249,7 +249,7 @@ footer{background:var(--hero);color:var(--blush);padding:26px 0;text-align:cente
     <div id="notes" data-c="notes"></div>
   </section>
 </main>
-<footer>AYA · 16 June 2027<br><button id="out" type="button">Sign out</button></footer>
+<footer>AYA · 10 June 2027<br><button id="out" type="button">Sign out</button></footer>
 
 <script type="module">
 import {firebaseConfig,PLAN} from './config.js';
@@ -260,7 +260,7 @@ import {SEED} from './seed.js';
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const WED=new Date(2027,5,16), TARGET=180;
+const WED=new Date(2027,5,10), TARGET=180;
 const S={tasks:[],budget:[],guests:[],vendors:[],notes:[],settings:{}};
 let db=null, tf='open';
 const ref=(c,id)=>doc(db,'plans',PLAN,c,id);

@@ -142,31 +142,31 @@ export const SEED = {
   "s24": {
    "created": 24,
    "done": false,
-   "due": "2027-06-02",
+   "due": "2027-05-27",
    "title": "Give final headcount to caterer"
   },
   "s25": {
    "created": 25,
    "done": false,
-   "due": "2027-06-02",
+   "due": "2027-05-27",
    "title": "Confirm day-of timeline with every vendor"
   },
   "s26": {
    "created": 26,
    "done": false,
-   "due": "2027-06-09",
+   "due": "2027-06-03",
    "title": "Pay final vendor balances"
   },
   "s27": {
    "created": 27,
    "done": false,
-   "due": "2027-06-14",
+   "due": "2027-06-08",
    "title": "Pack a wedding-day emergency kit"
   },
   "s28": {
    "created": 28,
    "done": false,
-   "due": "2027-06-15",
+   "due": "2027-06-09",
    "title": "Rehearsal"
   }
  },

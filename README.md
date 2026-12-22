@@ -1,6 +1,6 @@
 # AYA wedding planner
 
-A wedding planning website for 16 June 2027: countdown, checklist, budget, guest list with RSVPs, vendors and notes.
+A wedding planning website for 10 June 2027: countdown, checklist, budget, guest list with RSVPs, vendors and notes.
 Data is saved in Firebase (free) and syncs across phone, computer and anyone you allow.
 
 ## One-time Firebase setup (about 10 minutes)
