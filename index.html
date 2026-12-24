@@ -234,23 +234,22 @@ footer{background:var(--hero);color:var(--blush);padding:26px 0;text-align:cente
   </section>
 
   <section id="view-guests" hidden>
-    <div class="head"><div><h2>Guests</h2><p class="sub">180 guests: 120 indoor (Aya’s and Bashir’s sides) and 60 outdoor. Count a couple as party size 2.</p></div>
+    <div class="head"><div><h2>Guests</h2><p class="sub">180 guests: Aya’s side indoors (120) and Bashir’s side outdoors (60). Count a couple as party size 2.</p></div>
       <button class="ghost" id="gcopy" type="button">Copy list</button></div>
     <div class="tiles" id="gstat"></div>
-    <form class="add" id="gadd" style="grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr)) auto">
+    <form class="add" id="gadd" style="grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) repeat(2,minmax(0,1fr)) auto">
       <label>Name<input id="g-name" required placeholder="e.g. Sara and Omar"></label>
-      <label>Where<select id="g-area"><option>Indoor</option><option>Outdoor</option></select></label>
-      <label>Side<select id="g-side"><option>Aya</option><option>Bashir</option></select></label>
+      <label>List<select id="g-area"><option value="Indoor">Aya’s side · Indoor</option><option value="Outdoor">Bashir’s side · Outdoor</option></select></label>
       <label>Party size<input id="g-n" type="number" min="1" value="1"></label>
       <label>RSVP<select id="g-rsvp"><option>Waiting</option><option>Coming</option><option>Not coming</option></select></label>
       <button>Add guest</button>
     </form>
     <div class="add" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)">
       <label>Search<input id="g-q" type="search" placeholder="Name or table"></label>
-      <label>Where<select id="g-a"><option value="">Indoor and outdoor</option><option>Indoor</option><option>Outdoor</option></select></label>
+      <label>List<select id="g-a"><option value="">Both lists</option><option value="Indoor">Aya’s side · Indoor</option><option value="Outdoor">Bashir’s side · Outdoor</option></select></label>
       <label>Show<select id="g-f"><option value="">Everyone</option><option>Waiting</option><option>Coming</option><option>Not coming</option></select></label>
     </div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Where</th><th>Side</th><th>Party</th><th>RSVP</th><th>Table</th><th></th></tr></thead><tbody id="guests" data-c="guests"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>List</th><th>Party</th><th>RSVP</th><th>Table</th><th></th></tr></thead><tbody id="guests" data-c="guests"></tbody></table></div>
   </section>
 
   <section id="view-vendors-tab" hidden>
@@ -357,31 +356,31 @@ $('#bset').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return
 $('#badd').addEventListener('submit',e=>{e.preventDefault();add('budget',{cat:$('#b-cat').value.trim(),planned:+$('#b-plan').value||0,spent:0});$('#b-cat').value='';$('#b-plan').value=''});
 
 /* guests */
-const RS=['Waiting','Coming','Not coming'],AREAS=['Indoor','Outdoor'],CAP={Indoor:120,Outdoor:60};
+// Aya's side sits indoors (120 seats), Bashir's side outdoors (60 seats). The side decides; changing the list changes both fields.
+const RS=['Waiting','Coming','Not coming'],LISTS=[['Indoor','Aya’s side · Indoor',120],['Outdoor','Bashir’s side · Outdoor',60]];
 const opt=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');
-const sideOf=x=>({Bride:'Aya',Groom:'Bashir'})[x.side]||x.side||'Aya',areaOf=x=>x.area==='Outdoor'?'Outdoor':'Indoor';
+const areaOf=x=>x.side==='Bashir'||x.side==='Groom'?'Outdoor':x.side==='Aya'||x.side==='Bride'?'Indoor':x.area==='Outdoor'?'Outdoor':'Indoor';
+$('#guests').addEventListener('change',e=>{if(e.target.dataset.f==='area')upd('guests',e.target.closest('[data-id]').dataset.id,{side:e.target.value==='Outdoor'?'Bashir':'Aya'})});
+const listOpts=v=>LISTS.map(([a,l])=>`<option value="${a}" ${a===v?'selected':''}>${l}</option>`).join('');
 R.guests=()=>{
   const g=S.guests,n=x=>+x.n||1,sum=f=>g.filter(f).reduce((s,x)=>s+n(x),0);
-  const inA=sum(x=>areaOf(x)==='Indoor'),outA=sum(x=>areaOf(x)==='Outdoor'),aya=sum(x=>areaOf(x)==='Indoor'&&sideOf(x)!=='Bashir'),bas=sum(x=>areaOf(x)==='Indoor'&&sideOf(x)==='Bashir');
-  const yes=sum(x=>x.rsvp==='Coming'),no=sum(x=>x.rsvp==='Not coming'),inv=inA+outA;
-  const cap=(v,c,l)=>`<div class="tile"><b>${v}</b><span>${l} of ${c}</span><div class="bar ${v>c?'over':''}"><i style="width:${Math.min(100,v/c*100)}%"></i></div></div>`;
-  $('#gstat').innerHTML=cap(inA,CAP.Indoor,'indoor')+`<div class="tile"><b>${aya} · ${bas}</b><span>indoor: Aya’s side · Bashir’s side</span></div>`+cap(outA,CAP.Outdoor,'outdoor')
-   +`<div class="tile"><b>${yes}</b><span>coming · ${inv-yes-no} waiting · ${no} not coming</span></div>`;
+  const yes=sum(x=>x.rsvp==='Coming'),no=sum(x=>x.rsvp==='Not coming'),inv=sum(()=>1);
+  $('#gstat').innerHTML=LISTS.map(([a,l,c])=>{const v=sum(x=>areaOf(x)===a);return `<div class="tile"><b>${v}</b><span>${l}, of ${c}</span><div class="bar ${v>c?'over':''}"><i style="width:${Math.min(100,v/c*100)}%"></i></div></div>`}).join('')
+   +`<div class="tile"><b>${yes}</b><span>coming</span></div><div class="tile"><b>${inv-yes-no}</b><span>waiting · ${no} not coming</span></div>`;
   const qq=$('#g-q').value.trim().toLowerCase(),ff=$('#g-f').value,fa=$('#g-a').value;
   const rows=[...g].filter(x=>(!ff||x.rsvp===ff)&&(!fa||areaOf(x)===fa)&&(!qq||(String(x.name)+' '+String(x.table||'')).toLowerCase().includes(qq))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  const row=x=>{const sd=sideOf(x),sides=['Aya','Bashir'].concat(['Aya','Bashir'].includes(sd)?[]:[sd]);return `<tr data-id="${esc(x.id)}"><td><input data-f="name" value="${esc(x.name)}" aria-label="Name"></td>
-   <td><select data-f="area" aria-label="Indoor or outdoor">${opt(AREAS,areaOf(x))}</select></td>
-   <td><select data-f="side" aria-label="Side">${sides.map(o=>`<option ${o===sd?'selected':''}>${esc(o)}</option>`).join('')}</select></td>
+  const row=x=>`<tr data-id="${esc(x.id)}"><td><input data-f="name" value="${esc(x.name)}" aria-label="Name"></td>
+   <td><select data-f="area" aria-label="List">${listOpts(areaOf(x))}</select></td>
    <td><input type="number" min="1" data-f="n" value="${esc(n(x))}" aria-label="Party size" style="max-width:80px"></td>
    <td><select data-f="rsvp" aria-label="RSVP">${opt(RS,x.rsvp||'Waiting')}</select></td>
    <td><input data-f="table" value="${esc(x.table)}" aria-label="Table" style="max-width:90px"></td>
-   <td><button class="x" data-del aria-label="Delete guest">×</button></td></tr>`};
-  const groups=[['Indoor · Aya’s side',x=>areaOf(x)==='Indoor'&&sideOf(x)!=='Bashir'],['Indoor · Bashir’s side',x=>areaOf(x)==='Indoor'&&sideOf(x)==='Bashir'],['Outdoor',x=>areaOf(x)==='Outdoor']];
-  $('#guests').innerHTML=rows.length?groups.map(([l,f])=>{const r=rows.filter(f);return r.length?`<tr class="gh"><td colspan="7">${l} <span class="note">${(k=>k+(k===1?' person':' people'))(r.reduce((s,x)=>s+n(x),0))}</span></td></tr>`+r.map(row).join(''):''}).join(''):`<tr><td colspan="7"><p class="empty">${g.length?'No guests match.':'No guests yet. Add your first above.'}</p></td></tr>`;
+   <td><button class="x" data-del aria-label="Delete guest">×</button></td></tr>`;
+  $('#guests').innerHTML=rows.length?LISTS.map(([a,l,c])=>{const r=rows.filter(x=>areaOf(x)===a);if(!r.length)return '';const k=r.reduce((s,x)=>s+n(x),0);
+    return `<tr class="gh"><td colspan="6">${l} <span class="note">${k} of ${c}</span></td></tr>`+r.map(row).join('')}).join(''):`<tr><td colspan="6"><p class="empty">${g.length?'No guests match.':'No guests yet. Add your first above.'}</p></td></tr>`;
 };
 $('#g-q').addEventListener('input',()=>R.guests());$('#g-f').addEventListener('change',()=>R.guests());$('#g-a').addEventListener('change',()=>R.guests());
-$('#gadd').addEventListener('submit',e=>{e.preventDefault();add('guests',{name:$('#g-name').value.trim(),area:$('#g-area').value,side:$('#g-side').value,n:+$('#g-n').value||1,rsvp:$('#g-rsvp').value,table:''});$('#g-name').value='';$('#g-n').value=1;$('#g-name').focus()});
-$('#gcopy').addEventListener('click',async e=>{const t=['Name\tWhere\tSide\tParty\tRSVP\tTable',...S.guests.map(x=>[x.name,areaOf(x),sideOf(x),x.n||1,x.rsvp,x.table||''].join('\t'))].join('\n');
+$('#gadd').addEventListener('submit',e=>{e.preventDefault();const a=$('#g-area').value;add('guests',{name:$('#g-name').value.trim(),area:a,side:a==='Outdoor'?'Bashir':'Aya',n:+$('#g-n').value||1,rsvp:$('#g-rsvp').value,table:''});$('#g-name').value='';$('#g-n').value=1;$('#g-name').focus()});
+$('#gcopy').addEventListener('click',async e=>{const t=['Name\tList\tParty\tRSVP\tTable',...S.guests.map(x=>[x.name,LISTS.find(l=>l[0]===areaOf(x))[1],x.n||1,x.rsvp,x.table||''].join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch{e.target.textContent='Copy not allowed here'}setTimeout(()=>e.target.textContent='Copy list',2000)});
 
 /* vendors */
