@@ -76,6 +76,11 @@ main section[hidden]{display:none}
 #tasks li input.t:hover{border-color:var(--line)}
 #tasks li.done input.t{text-decoration:line-through;color:var(--mute)}
 #tasks li.late input[type=date]{border-color:#c2334f;color:#c2334f}
+#tasks .tb,#tasks .td{display:grid;gap:0}
+#tasks input.tn{border-color:transparent;background:none;color:var(--mute);min-height:36px;padding:4px 10px;font-size:15px}
+#tasks input.tn:hover,#tasks input.tn:focus{border-color:var(--line)}
+#tasks .nd{background:none;border:0;color:var(--mute);font-size:13px;min-height:30px;padding:0;text-decoration:underline;font-weight:400}
+#tasks .nodate{color:var(--mute);font-size:14px;text-align:center}
 .ck{display:grid;place-items:center;height:44px}
 .ck input{width:22px;height:22px;min-height:0;accent-color:var(--wine)}
 
@@ -110,6 +115,14 @@ td.num input{text-align:end}
 .sn .dot{width:22px;height:22px;min-height:0;border-radius:50%;border:1px solid rgba(58,26,32,.3);padding:0}
 .sn .dot[aria-pressed=true]{outline:2px solid #3a1a20;outline-offset:1px}
 .sn .x{margin-left:auto;color:#3a1a20;opacity:.6;width:36px;min-height:36px}
+.sn.ph{aspect-ratio:auto}
+.sn img{display:block;width:100%;max-height:340px;object-fit:cover;margin-bottom:8px;cursor:zoom-in;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sn.ph textarea{min-height:64px}
+.sn .pb{background:none;border:1px solid rgba(58,26,32,.35);color:#3a1a20;font-size:13px;min-height:30px;padding:0 10px;border-radius:15px}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(20,5,10,.92);display:grid;place-items:center;padding:20px;cursor:zoom-out}
+#lb[hidden]{display:none}#lb img{max-width:100%;max-height:100%;object-fit:contain}
+tr.gh td{padding:16px 6px 6px;font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;color:var(--wine);border-bottom:2px solid var(--line)}
+.stack tr.gh td{padding-inline-start:0}.stack tr.gh td::before{content:none}
 .sn time{font-size:12px;opacity:.6;margin-right:auto}
 @media(prefers-reduced-motion:reduce){.sn{transition:none}}
 header{padding-top:env(safe-area-inset-top)}
@@ -123,7 +136,7 @@ header{padding-top:env(safe-area-inset-top)}
 footer a,footer button{color:var(--blush);background:none;border:0;font:inherit;font-size:16px;text-decoration:underline;min-height:44px}
 footer{background:var(--hero);color:var(--blush);padding:26px 0;text-align:center;font-family:"Cormorant Garamond",serif;font-size:22px}
 
-@media(max-width:760px){.hero{grid-template-columns:1fr}.art{display:none}.cols2{grid-template-columns:1fr}#tasks li{grid-template-columns:44px minmax(0,1fr) 44px}#tasks li input[type=date]{grid-column:2;grid-row:2}#tasks li .x{grid-row:1/3;grid-column:3}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.art{display:none}.cols2{grid-template-columns:1fr}#tasks li{grid-template-columns:44px minmax(0,1fr) 44px}#tasks li .td{grid-column:2;grid-row:2;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}#tasks li .x{grid-row:1/3;grid-column:3}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;padding-top:10px;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -196,9 +209,10 @@ footer{background:var(--hero);color:var(--blush);padding:26px 0;text-align:cente
       <div><h2>Checklist</h2><p class="sub" id="tsum"></p></div>
       <div class="filters" id="tf"><button data-f="open" aria-pressed="true">To do</button><button data-f="all" aria-pressed="false">All</button><button data-f="done" aria-pressed="false">Done</button></div>
     </div>
-    <form class="add" id="tadd" style="grid-template-columns:minmax(0,1fr) 180px auto">
+    <form class="add" id="tadd" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 180px auto">
       <label>New task<input id="t-title" required placeholder="e.g. Book the henna artist"></label>
-      <label>Due<input id="t-due" type="date" required></label>
+      <label>Note (optional)<input id="t-note" placeholder="Details, phone number…"></label>
+      <label>Due (optional)<input id="t-due" type="date"></label>
       <button>Add task</button>
     </form>
     <div id="tasks" data-c="tasks"></div>
@@ -220,21 +234,23 @@ footer{background:var(--hero);color:var(--blush);padding:26px 0;text-align:cente
   </section>
 
   <section id="view-guests" hidden>
-    <div class="head"><div><h2>Guests</h2><p class="sub">Target: 180 guests. Count a couple as party size 2.</p></div>
+    <div class="head"><div><h2>Guests</h2><p class="sub">180 guests: 120 indoor (Aya’s and Bashir’s sides) and 60 outdoor. Count a couple as party size 2.</p></div>
       <button class="ghost" id="gcopy" type="button">Copy list</button></div>
     <div class="tiles" id="gstat"></div>
-    <form class="add" id="gadd" style="grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto">
+    <form class="add" id="gadd" style="grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr)) auto">
       <label>Name<input id="g-name" required placeholder="e.g. Sara and Omar"></label>
-      <label>Side<select id="g-side"><option>Bride</option><option>Groom</option><option>Both</option></select></label>
+      <label>Where<select id="g-area"><option>Indoor</option><option>Outdoor</option></select></label>
+      <label>Side<select id="g-side"><option>Aya</option><option>Bashir</option></select></label>
       <label>Party size<input id="g-n" type="number" min="1" value="1"></label>
       <label>RSVP<select id="g-rsvp"><option>Waiting</option><option>Coming</option><option>Not coming</option></select></label>
       <button>Add guest</button>
     </form>
-    <div class="add" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+    <div class="add" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)">
       <label>Search<input id="g-q" type="search" placeholder="Name or table"></label>
+      <label>Where<select id="g-a"><option value="">Indoor and outdoor</option><option>Indoor</option><option>Outdoor</option></select></label>
       <label>Show<select id="g-f"><option value="">Everyone</option><option>Waiting</option><option>Coming</option><option>Not coming</option></select></label>
     </div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Side</th><th>Party</th><th>RSVP</th><th>Table</th><th></th></tr></thead><tbody id="guests" data-c="guests"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Where</th><th>Side</th><th>Party</th><th>RSVP</th><th>Table</th><th></th></tr></thead><tbody id="guests" data-c="guests"></tbody></table></div>
   </section>
 
   <section id="view-vendors-tab" hidden>
@@ -244,11 +260,13 @@ footer{background:var(--hero);color:var(--blush);padding:26px 0;text-align:cente
   </section>
 
   <section id="view-notes-tab" hidden>
-    <div class="head"><div><h2>Notes</h2><p class="sub">Ideas, reminders, things to ask vendors. Click a note to write on it.</p></div>
-      <button id="nnew" type="button">New note</button></div>
+    <div class="head"><div><h2>Notes</h2><p class="sub">Ideas, reminders, screenshots and photos. Click a note to write on it.</p></div>
+      <div class="filters"><button id="nphoto" type="button" class="ghost">Add photo</button><button id="nnew" type="button">New note</button></div></div>
+    <input id="nfile" type="file" accept="image/*" multiple hidden>
     <div id="notes" data-c="notes"></div>
   </section>
 </main>
+<div id="lb" hidden role="dialog" aria-label="Photo"><img alt=""></div>
 <footer>AYA · 10 June 2027<br><button id="out" type="button">Sign out</button></footer>
 
 <script type="module">
@@ -312,10 +330,11 @@ R.tasks=()=>{
   const groups={};const t0=today();
   for(const t of list){const d=pd(t.due);const k=d?(d<t0&&!t.done?'Overdue':d.toLocaleDateString('en',{month:'long',year:'numeric'})):'No date';(groups[k]=groups[k]||[]).push(t)}
   $('#tasks').innerHTML=Object.entries(groups).map(([k,ts])=>`<h3>${esc(k)}</h3><ul>${ts.map(t=>{const d=pd(t.due);const late=d&&d<t0&&!t.done;
-    return `<li data-id="${esc(t.id)}" class="${t.done?'done':''} ${late?'late':''}"><label class="ck"><input type="checkbox" data-f="done" aria-label="Done" ${t.done?'checked':''}></label><input class="t" data-f="title" value="${esc(t.title)}" aria-label="Task"><input type="date" data-f="due" value="${esc(t.due)}" aria-label="Due date"><button class="x" data-del aria-label="Delete task">×</button></li>`}).join('')}</ul>`).join('');
+    return `<li data-id="${esc(t.id)}" class="${t.done?'done':''} ${late?'late':''}"><label class="ck"><input type="checkbox" data-f="done" aria-label="Done" ${t.done?'checked':''}></label><div class="tb"><input class="t" data-f="title" value="${esc(t.title)}" aria-label="Task"><input class="tn" data-f="notes" value="${esc(t.notes)}" placeholder="Add a note" aria-label="Note"></div><div class="td"><input type="date" data-f="due" value="${esc(t.due)}" aria-label="Due date">${t.due?'<button type="button" class="nd" data-nodate>No due date</button>':'<span class="nodate">No due date</span>'}</div><button class="x" data-del aria-label="Delete task">×</button></li>`}).join('')}</ul>`).join('');
 };
 $('#tf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tf=b.dataset.f;$('#tf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));R.tasks()});
-$('#tadd').addEventListener('submit',e=>{e.preventDefault();add('tasks',{title:$('#t-title').value.trim(),due:$('#t-due').value,done:false});$('#t-title').value='';$('#t-title').focus()});
+$('#tadd').addEventListener('submit',e=>{e.preventDefault();add('tasks',{title:$('#t-title').value.trim(),due:$('#t-due').value,notes:$('#t-note').value.trim(),done:false});$('#t-title').value='';$('#t-note').value='';$('#t-title').focus()});
+$('#tasks').addEventListener('click',e=>{const b=e.target.closest('[data-nodate]');if(b)upd('tasks',b.closest('[data-id]').dataset.id,{due:''})});
 
 /* budget */
 const total=()=>+S.settings.total||0;
@@ -338,25 +357,31 @@ $('#bset').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return
 $('#badd').addEventListener('submit',e=>{e.preventDefault();add('budget',{cat:$('#b-cat').value.trim(),planned:+$('#b-plan').value||0,spent:0});$('#b-cat').value='';$('#b-plan').value=''});
 
 /* guests */
-const RS=['Waiting','Coming','Not coming'],SIDES=['Bride','Groom','Both'];
+const RS=['Waiting','Coming','Not coming'],AREAS=['Indoor','Outdoor'],CAP={Indoor:120,Outdoor:60};
 const opt=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');
+const sideOf=x=>({Bride:'Aya',Groom:'Bashir'})[x.side]||x.side||'Aya',areaOf=x=>x.area==='Outdoor'?'Outdoor':'Indoor';
 R.guests=()=>{
   const g=S.guests,n=x=>+x.n||1,sum=f=>g.filter(f).reduce((s,x)=>s+n(x),0);
-  const inv=sum(()=>1),yes=sum(x=>x.rsvp==='Coming'),no=sum(x=>x.rsvp==='Not coming');
-  $('#gstat').innerHTML=`<div class="tile"><b>${inv}</b><span>invited of ${TARGET}</span><div class="bar ${inv>TARGET?'over':''}"><i style="width:${Math.min(100,inv/TARGET*100)}%"></i></div></div>
-   <div class="tile"><b>${yes}</b><span>coming</span></div><div class="tile"><b>${inv-yes-no}</b><span>waiting to hear</span></div><div class="tile"><b>${no}</b><span>not coming</span></div>`;
-  const qq=$('#g-q').value.trim().toLowerCase(),ff=$('#g-f').value;
-  const rows=[...g].filter(x=>(!ff||x.rsvp===ff)&&(!qq||(String(x.name)+' '+String(x.table||'')).toLowerCase().includes(qq))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  $('#guests').innerHTML=rows.length?rows.map(x=>`<tr data-id="${esc(x.id)}"><td><input data-f="name" value="${esc(x.name)}" aria-label="Name"></td>
-   <td><select data-f="side" aria-label="Side">${opt(SIDES,x.side)}</select></td>
+  const inA=sum(x=>areaOf(x)==='Indoor'),outA=sum(x=>areaOf(x)==='Outdoor'),aya=sum(x=>areaOf(x)==='Indoor'&&sideOf(x)!=='Bashir'),bas=sum(x=>areaOf(x)==='Indoor'&&sideOf(x)==='Bashir');
+  const yes=sum(x=>x.rsvp==='Coming'),no=sum(x=>x.rsvp==='Not coming'),inv=inA+outA;
+  const cap=(v,c,l)=>`<div class="tile"><b>${v}</b><span>${l} of ${c}</span><div class="bar ${v>c?'over':''}"><i style="width:${Math.min(100,v/c*100)}%"></i></div></div>`;
+  $('#gstat').innerHTML=cap(inA,CAP.Indoor,'indoor')+`<div class="tile"><b>${aya} · ${bas}</b><span>indoor: Aya’s side · Bashir’s side</span></div>`+cap(outA,CAP.Outdoor,'outdoor')
+   +`<div class="tile"><b>${yes}</b><span>coming · ${inv-yes-no} waiting · ${no} not coming</span></div>`;
+  const qq=$('#g-q').value.trim().toLowerCase(),ff=$('#g-f').value,fa=$('#g-a').value;
+  const rows=[...g].filter(x=>(!ff||x.rsvp===ff)&&(!fa||areaOf(x)===fa)&&(!qq||(String(x.name)+' '+String(x.table||'')).toLowerCase().includes(qq))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const row=x=>{const sd=sideOf(x),sides=['Aya','Bashir'].concat(['Aya','Bashir'].includes(sd)?[]:[sd]);return `<tr data-id="${esc(x.id)}"><td><input data-f="name" value="${esc(x.name)}" aria-label="Name"></td>
+   <td><select data-f="area" aria-label="Indoor or outdoor">${opt(AREAS,areaOf(x))}</select></td>
+   <td><select data-f="side" aria-label="Side">${sides.map(o=>`<option ${o===sd?'selected':''}>${esc(o)}</option>`).join('')}</select></td>
    <td><input type="number" min="1" data-f="n" value="${esc(n(x))}" aria-label="Party size" style="max-width:80px"></td>
    <td><select data-f="rsvp" aria-label="RSVP">${opt(RS,x.rsvp||'Waiting')}</select></td>
    <td><input data-f="table" value="${esc(x.table)}" aria-label="Table" style="max-width:90px"></td>
-   <td><button class="x" data-del aria-label="Delete guest">×</button></td></tr>`).join(''):`<tr><td colspan="6"><p class="empty">${g.length?'No guests match.':'No guests yet. Add your first above.'}</p></td></tr>`;
+   <td><button class="x" data-del aria-label="Delete guest">×</button></td></tr>`};
+  const groups=[['Indoor · Aya’s side',x=>areaOf(x)==='Indoor'&&sideOf(x)!=='Bashir'],['Indoor · Bashir’s side',x=>areaOf(x)==='Indoor'&&sideOf(x)==='Bashir'],['Outdoor',x=>areaOf(x)==='Outdoor']];
+  $('#guests').innerHTML=rows.length?groups.map(([l,f])=>{const r=rows.filter(f);return r.length?`<tr class="gh"><td colspan="7">${l} <span class="note">${(k=>k+(k===1?' person':' people'))(r.reduce((s,x)=>s+n(x),0))}</span></td></tr>`+r.map(row).join(''):''}).join(''):`<tr><td colspan="7"><p class="empty">${g.length?'No guests match.':'No guests yet. Add your first above.'}</p></td></tr>`;
 };
-$('#g-q').addEventListener('input',()=>R.guests());$('#g-f').addEventListener('change',()=>R.guests());
-$('#gadd').addEventListener('submit',e=>{e.preventDefault();add('guests',{name:$('#g-name').value.trim(),side:$('#g-side').value,n:+$('#g-n').value||1,rsvp:$('#g-rsvp').value,table:''});$('#g-name').value='';$('#g-n').value=1;$('#g-name').focus()});
-$('#gcopy').addEventListener('click',async e=>{const t=['Name\tSide\tParty\tRSVP\tTable',...S.guests.map(x=>[x.name,x.side,x.n||1,x.rsvp,x.table||''].join('\t'))].join('\n');
+$('#g-q').addEventListener('input',()=>R.guests());$('#g-f').addEventListener('change',()=>R.guests());$('#g-a').addEventListener('change',()=>R.guests());
+$('#gadd').addEventListener('submit',e=>{e.preventDefault();add('guests',{name:$('#g-name').value.trim(),area:$('#g-area').value,side:$('#g-side').value,n:+$('#g-n').value||1,rsvp:$('#g-rsvp').value,table:''});$('#g-name').value='';$('#g-n').value=1;$('#g-name').focus()});
+$('#gcopy').addEventListener('click',async e=>{const t=['Name\tWhere\tSide\tParty\tRSVP\tTable',...S.guests.map(x=>[x.name,areaOf(x),sideOf(x),x.n||1,x.rsvp,x.table||''].join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch{e.target.textContent='Copy not allowed here'}setTimeout(()=>e.target.textContent='Copy list',2000)});
 
 /* vendors */
@@ -364,27 +389,44 @@ const VS=['To find','Contacted','Booked'];
 R.vendors=()=>{
   const v=[...S.vendors].sort((a,b)=>(a.o??99)-(b.o??99)||(a.created||0)-(b.created||0));
   const bk=v.filter(x=>x.status==='Booked');
-  $('#vsum').textContent=v.length?`${bk.length} of ${v.length} booked · ${money(v.reduce((s,x)=>s+(+x.cost||0),0))} quoted, ${money(v.reduce((s,x)=>s+(+x.deposit||0),0))} paid in deposits`:'';
+  const paidOf=x=>+(x.paid??x.deposit)||0,cost=v.reduce((s,x)=>s+(+x.cost||0),0),paid=v.reduce((s,x)=>s+paidOf(x),0);
+  $('#vsum').textContent=v.length?`${bk.length} of ${v.length} booked · ${money(cost)} total cost · ${money(paid)} paid so far · ${money(Math.max(0,cost-paid))} still to pay`:'';
   $('#vendors').innerHTML=v.length?v.map(x=>`<div class="vc ${x.status==='Booked'?'booked':''}" data-id="${esc(x.id)}">
     <div class="top"><input data-f="kind" value="${esc(x.kind)}" aria-label="Vendor type"><button class="x" data-del aria-label="Delete vendor">×</button></div>
     <label>Name<input data-f="name" value="${esc(x.name)}" placeholder="Business name"></label>
     <label>Contact<input data-f="contact" value="${esc(x.contact)}" placeholder="Phone or email"></label>
-    <div class="two"><label>Cost<input type="number" inputmode="decimal" min="0" data-f="cost" value="${x.cost?esc(x.cost):''}"></label><label>Deposit paid<input type="number" inputmode="decimal" min="0" data-f="deposit" value="${x.deposit?esc(x.deposit):''}"></label></div>
+    <label>Cost<input type="number" inputmode="decimal" min="0" data-f="cost" value="${x.cost?esc(x.cost):''}"></label>
+    <div class="two"><label>Deposit needed<input type="number" inputmode="decimal" min="0" data-f="needed" value="${x.needed?esc(x.needed):''}"></label><label>Paid so far<input type="number" inputmode="decimal" min="0" data-f="paid" value="${paidOf(x)?esc(paidOf(x)):''}"></label></div>
+    ${+x.cost?`<span class="note">${paidOf(x)>=+x.cost?'Paid in full':esc(money(+x.cost-paidOf(x)))+' left to pay'}${+x.needed&&paidOf(x)<+x.needed?' · deposit not paid yet':''}</span>`:''}
     <label>Status<select data-f="status">${opt(VS,x.status||'To find')}</select></label>
     <label>Notes<input data-f="notes" value="${esc(x.notes)}"></label></div>`).join(''):`<p class="empty" style="grid-column:1/-1">No vendors yet.</p>`;
 };
-$('#vnew').addEventListener('click',()=>{add('vendors',{kind:'New vendor',name:'',contact:'',cost:0,deposit:0,status:'To find',notes:''});const els=document.querySelectorAll('#vendors .vc input[data-f=kind]');els[els.length-1]?.select()});
+$('#vnew').addEventListener('click',()=>{add('vendors',{kind:'New vendor',name:'',contact:'',cost:0,needed:0,paid:0,status:'To find',notes:''});const els=document.querySelectorAll('#vendors .vc input[data-f=kind]');els[els.length-1]?.select()});
 
 /* notes */
 const NC={yellow:'#fff1a6',pink:'#f8c9d3',white:'#ffffff',peach:'#ffd6b5'};
 R.notes=()=>{
   const n=[...S.notes].sort((a,b)=>(b.created||0)-(a.created||0));
   $('#notes').innerHTML=n.length?n.map((x,i)=>{const c=NC[x.color]?x.color:'yellow',d=x.created?new Date(x.created).toLocaleDateString('en',{day:'numeric',month:'short'}):'';
-    return `<div class="sn" data-id="${esc(x.id)}" style="background:${NC[c]};--r:${[-2,1.5,-1,2.2,-1.6,1][i%6]}deg">
-    <textarea data-f="text" aria-label="Note" placeholder="Write something…">${esc(x.text)}</textarea>
-    <div class="bar2"><time>${esc(d)}</time>${Object.keys(NC).map(k=>`<button class="dot" data-color="${k}" aria-label="${k} note" aria-pressed="${k===c}" style="background:${NC[k]}"></button>`).join('')}<button class="x" data-del aria-label="Delete note">×</button></div></div>`}).join(''):'<p class="empty" style="grid-column:1/-1">No notes yet. Add one with “New note”.</p>';
+    const img=typeof x.img==='string'&&x.img.startsWith('data:image/')?x.img:'';
+    return `<div class="sn ${img?'ph':''}" data-id="${esc(x.id)}" style="background:${NC[c]};--r:${[-2,1.5,-1,2.2,-1.6,1][i%6]}deg">
+    ${img?`<img src="${esc(img)}" alt="Photo on note" data-zoom>`:''}
+    <textarea data-f="text" aria-label="Note" placeholder="${img?'Add a caption…':'Write something…'}">${esc(x.text)}</textarea>
+    <div class="bar2"><time>${esc(d)}</time>${Object.keys(NC).map(k=>`<button class="dot" data-color="${k}" aria-label="${k} note" aria-pressed="${k===c}" style="background:${NC[k]}"></button>`).join('')}<button type="button" class="pb" data-photo>${img?'Change photo':'Add photo'}</button><button class="x" data-del aria-label="Delete note">×</button></div></div>`}).join(''):'<p class="empty" style="grid-column:1/-1">No notes yet. Add one with “New note”.</p>';
 };
 $('#notes').addEventListener('click',e=>{const b=e.target.closest('[data-color]');if(!b)return;upd('notes',b.closest('[data-id]').dataset.id,{color:b.dataset.color})});
+// Photos are shrunk on the phone and stored with the note (Firestore keeps up to about 1 MB a note).
+const shrink=file=>new Promise((ok,bad)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);
+  for(const [max,q] of [[1400,.75],[1100,.7],[800,.65],[600,.6]]){const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<850000)return ok(d)}bad(new Error('too big'))};im.onerror=()=>bad(new Error('not an image'));im.src=u});
+let photoFor=null;
+$('#nphoto').addEventListener('click',()=>{photoFor=null;$('#nfile').click()});
+$('#notes').addEventListener('click',e=>{const p=e.target.closest('[data-photo]');if(p){photoFor=p.closest('[data-id]').dataset.id;$('#nfile').click();return}
+  const z=e.target.closest('[data-zoom]');if(z){$('#lb img').src=z.src;$('#lb').hidden=false}});
+$('#lb').addEventListener('click',()=>{$('#lb').hidden=true;$('#lb img').removeAttribute('src')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
+$('#nfile').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';const cs=Object.keys(NC);
+  for(const f of files){try{const img=await shrink(f);if(photoFor){upd('notes',photoFor,{img});photoFor=null}else add('notes',{text:'',color:cs[S.notes.length%cs.length],img})}catch{note('That photo couldn’t be added. Try a smaller picture or a screenshot.')}}});
 $('#nnew').addEventListener('click',()=>{const cs=Object.keys(NC);add('notes',{text:'',color:cs[S.notes.length%cs.length]});$('#notes .sn textarea')?.focus()});
 
 /* overview */
