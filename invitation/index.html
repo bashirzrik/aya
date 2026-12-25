@@ -172,8 +172,8 @@ footer img{width:min(860px,118vw);max-width:none;margin:34px 0 -3svh 50%;transfo
 #snd{position:fixed;z-index:10;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));min-height:48px;padding:8px 20px 8px 15px;border-radius:99px;background:var(--wine);color:#fff;display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;text-decoration:none;box-shadow:0 0 0 1px #f2c6cf66;transition:opacity .8s 3.6s,background .25s}
 .shut #snd{opacity:0}
 /* the song: a small player in the corner of the first screen, which scrolls away with it */
-#song{position:absolute;z-index:9;right:14px;top:calc(max(100svh,620px) - 14px);transform:translateY(-100%);width:256px;padding:8px;background:#fffaf7;box-shadow:0 18px 50px -14px #4a0b1b99;transition:opacity .8s}
-.shut #song{opacity:0;pointer-events:none}
+#song{position:absolute;z-index:21;right:14px;top:calc(max(100svh,620px) - 14px);transform:translateY(-100%);width:256px;padding:8px;background:#fffaf7;box-shadow:0 18px 50px -14px #4a0b1b99;transition:opacity .8s}
+.shut #gate:not(.go)~#song{opacity:0;pointer-events:none}
 #song iframe,#yt{display:block;width:240px;height:200px;border:0}
 #shut{position:absolute;left:-54px;top:0;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--wine);color:#fff;font:500 30px/42px "Cormorant Garamond",Georgia,serif;cursor:pointer}
 @media(max-width:760px){#song{width:216px;top:max(72svh,446px);transform:none}#song iframe,#yt{width:200px}}
@@ -321,12 +321,13 @@ const sing=()=>{want=true;if(!ytOK)return;$('song').hidden=false;face();try{yt.p
 if(/github\.io$|^localhost$/.test(location.hostname)){
   window.onYouTubeIframeAPIReady=()=>{$('song').hidden=false;
     yt=new YT.Player('yt',{width:240,height:200,videoId:'2Vv-BfVoq4g',playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
-      onReady:()=>{ytOK=true;if(want)sing()},
+      onReady:()=>{ytOK=true;$('snd').hidden=false;if(want)sing()},
       onStateChange:e=>{playing=e.data===1;if(playing)started=true;face()},
-      onError:()=>{ytOK=false;$('song').hidden=true;face()}}})};   // the button then opens YouTube
+      onError:()=>{ytOK=false;$('song').hidden=$('snd').hidden=true}}})};
+  const s=$('snd');s.href='#';s.removeAttribute('target');s.setAttribute('role','button');s.setAttribute('aria-label','Play or pause our song: Perfect by Ed Sheeran');s.hidden=true;   // the song stays on this page, with no link away
   const j=document.createElement('script');j.src='https://www.youtube.com/iframe_api';document.head.append(j);
   addEventListener('scroll',face,{passive:true});
-  $('snd').addEventListener('click',e=>{if(!ytOK)return;e.preventDefault();
+  $('snd').addEventListener('click',e=>{e.preventDefault();if(!ytOK)return;
     if(playing)return yt.pauseVideo();
     if(!started||$('song').hidden)scrollTo({top:0,behavior:still?'auto':'smooth'});
     sing()});
@@ -340,9 +341,9 @@ let ready=false,opened=false;
 if(!still)fetch(wide?'wide.mp4':'tall.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{film.src=URL.createObjectURL(b);film.load()}).catch(()=>{});
 film.addEventListener('canplay',()=>ready=true,{once:true});
 let shown=false;
-function show(){if(shown)return;shown=true;$('gate').classList.add('gone');B.classList.remove('shut');shower();sing();
+function show(){if(shown)return;shown=true;$('gate').classList.add('gone');B.classList.remove('shut');shower();if(!started)sing();
   setTimeout(()=>{$('gate').hidden=true;film.removeAttribute('src');$('hero').focus({preventScroll:true})},still?0:1150)}
-$('open').onclick=()=>{if(opened)return;opened=true;$('gate').classList.add('go');
+$('open').onclick=()=>{if(opened)return;opened=true;$('gate').classList.add('go');sing();   // straight from the tap, as phones ask
   if(still)return show();
   const plain=()=>{if(film.currentTime>0&&!film.paused)return;$('gate').classList.add('plain');setTimeout(show,700)};
   const go=()=>{film.play().then(()=>{}).catch(plain)};
