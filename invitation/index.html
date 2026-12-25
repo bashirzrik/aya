@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Aya &amp; Bashir</title>
-<meta name="claude:search" content="A wedding invitation website. A blush paper envelope with a burgundy rose wax seal opens on film when the guest taps the seal, then a painted scene appears with a rose garland, a swaying gold chandelier, script names and a candlelit banquet table, followed by the couple's photo, a countdown, a burgundy arch with the day and a reply card that is sealed in an envelope.">
+<meta name="claude:search" content="A wedding invitation website. A blush paper envelope with a burgundy rose wax seal opens on film when the guest taps the seal, then a painted scene appears with a rose garland, a swaying gold chandelier, script names and a candlelit banquet table, followed by the couple's photo, a countdown and a burgundy arch with the day, the time and the address.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="You are invited to the wedding of Aya and Bashir, Thursday, 10 June 2027.">
+<meta name="description" content="You are invited to the wedding of Aya and Bashir, Thursday, 10 June 2027, 6:00 pm.">
 <meta property="og:title" content="Aya &amp; Bashir">
-<meta property="og:description" content="You are invited. Thursday, 10 June 2027.">
+<meta property="og:description" content="You are invited. Thursday, 10 June 2027, 6:00 pm.">
 <meta property="og:image" content="https://bashirzrik.github.io/aya/invitation/preview.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -163,7 +163,7 @@ form button.b{width:100%}
 #done .row button{background:none;color:var(--wine)}
 #done .row button:hover{background:#fff}
 
-footer{position:relative;overflow:clip;text-align:center;padding:30px 20px 0}
+footer{position:relative;overflow:clip;text-align:center;padding:clamp(70px,14svh,140px) 20px 0}
 footer .script{font-size:clamp(58px,10vw,120px)}
 footer p{margin-top:8px;font-size:23px}
 footer img{width:min(860px,118vw);max-width:none;margin:34px 0 -3svh 50%;transform:translateX(-50%)}
@@ -223,7 +223,7 @@ footer img{width:min(860px,118vw);max-width:none;margin:34px 0 -3svh 50%;transfo
   <div id="say">
     <p class="lead">You are invited to the wedding of</p>
     <h1 class="script" aria-label="Aya and Bashir"><span class="ink a" aria-hidden="true">Aya</span><span class="ink and" aria-hidden="true">&amp;</span><span class="ink b" aria-hidden="true">Bashir</span></h1>
-    <p class="date">Thursday, 10 June 2027</p>
+    <p class="date">Thursday, 10 June 2027, 6:00 pm</p>
   </div>
   <div class="layer" id="tab"><div class="in"><div class="art"><img src="table.webp" alt=""></div></div></div>
 </section>
@@ -246,12 +246,12 @@ footer img{width:min(860px,118vw);max-width:none;margin:34px 0 -3svh 50%;transfo
   <div id="line" class="ob"></div>
   <div id="venue" class="rv" hidden><p>Where we will celebrate</p><h2 id="at"></h2><p id="street"></p></div>
   <ul id="plan" hidden></ul>
-  <p id="where" class="rv">The place and the hour will follow soon.</p>
+  <p id="where" class="rv">From 6:00 pm</p>
  <div class="acts rv"><a class="btn" id="go" target="_blank" rel="noopener" href="#" hidden>Get directions</a>
   <a class="btn" id="cal" target="_blank" rel="noopener" href="#">Add to Google Calendar</a></div>
 </div></section>
 
-<section id="rsvp"><div id="turn">
+<section id="rsvp" hidden><div id="turn">
   <div id="paper"><form id="f">
     <div class="hd"><h2>Will you join us?</h2><p>Write your reply, and we will seal it for you.</p></div>
     <label for="guest">Your name</label>
@@ -281,8 +281,9 @@ footer img{width:min(860px,118vw);max-width:none;margin:34px 0 -3svh 50%;transfo
 const INFO={
   venue:'',            // the name of the venue, if it has one
   place:['305 E Phifer St','Monroe, NC 28110'],   // the address, line by line
-  time:'',             // e.g. '6:00 pm'
+  time:'6:00 pm',      // as guests read it; the clock times for the countdown and calendar are below
   plan:[],             // the order of the day, e.g. [['6:00 pm','Ceremony'],['8:00 pm','Dinner']]
+  replies:false,       // true brings back the reply card, which guests send on WhatsApp
   whatsapp:''          // number with country code, digits only: replies then go straight to it
 };
 /* ------------------------------------------------------------ */
@@ -294,14 +295,16 @@ document.documentElement.classList.add('js');
 let who='';try{who=decodeURIComponent(location.hash.slice(1)).replace(/[-_+]+/g,' ').trim().slice(0,40)}catch{}
 if(who){$('to').textContent='For '+who;$('guest').value=$('guest').defaultValue=who}
 
+$('rsvp').hidden=!INFO.replies;
+
 // the day
 const ADDR=[INFO.venue,...INFO.place].filter(Boolean).join(', ');
 if(ADDR){$('at').textContent=INFO.venue||INFO.place[0];$('street').textContent=(INFO.venue?INFO.place:INFO.place.slice(1)).join('\n');$('venue').hidden=false;$('go').hidden=false;
   $('go').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(ADDR)}
-$('where').textContent=INFO.time||(ADDR?'The hour will follow soon.':'The place and the hour will follow soon.');
+$('where').textContent=INFO.time?'From '+INFO.time:(ADDR?'The hour will follow soon.':'The place and the hour will follow soon.');
 if(INFO.plan.length){$('plan').hidden=false;for(const [t,w] of INFO.plan){const l=document.createElement('li'),b=document.createElement('b');b.textContent=w;l.append(t,b);$('plan').append(l)}}
-$('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Aya & Bashir: the wedding')+'&dates=20270610/20270611'+(ADDR?'&location='+encodeURIComponent(ADDR):'');
-const DAY=new Date(2027,5,10),END=new Date(2027,5,11);
+$('cal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Aya & Bashir: the wedding')+'&dates=20270610T180000/20270610T230000&ctz=America/New_York'+(ADDR?'&location='+encodeURIComponent(ADDR):'');
+const DAY=new Date('2027-06-10T18:00:00-04:00'),END=new Date('2027-06-11T04:00:00-04:00');   // 6 pm in Monroe, wherever the guest is
 $('cd').innerHTML=['days','hours','minutes','seconds'].map(x=>`<div><span class="num">0</span>${x}</div>`).join('');
 const cells=$('cd').querySelectorAll('.num');
 const tick=()=>{const now=new Date(),s=Math.max(0,Math.floor((DAY-now)/1000));
